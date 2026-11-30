@@ -6,6 +6,12 @@
 // Without baked data (no network at build time) it falls back to a still effect ground with the pin.
 import { still, palette, tone, bag, color, isDark, reduced } from '../shared.js';
 
+// the copy button's words in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { copied: 'Copied', selectCopy: 'Select and copy' },
+  de: { copied: 'Kopiert', selectCopy: 'Markieren und kopieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { copied: 'Copied', selectCopy: 'Select and copy' };
+
 const NS = 'http://www.w3.org/2000/svg';
 let uid = 0;
 
@@ -251,8 +257,8 @@ export default function init(root) {
     const label = btn.textContent;
     let t = 0;
     const copy = async () => {
-      try { await navigator.clipboard.writeText(btn.dataset.copy || (root.querySelector('address') || {}).innerText || ''); btn.textContent = 'Copied'; }
-      catch (_) { btn.textContent = 'Select and copy'; }
+      try { await navigator.clipboard.writeText(btn.dataset.copy || (root.querySelector('address') || {}).innerText || ''); btn.textContent = TEXT.copied; }
+      catch (_) { btn.textContent = TEXT.selectCopy; }
       clearTimeout(t);
       t = setTimeout(() => { btn.textContent = label; }, 1600);
     };

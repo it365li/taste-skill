@@ -1,4 +1,11 @@
 /* Optional entrances, one section fade and feedback for interactive controls. */
+
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { play: 'Play animation', pause: 'Pause animation' },
+  de: { play: 'Animation abspielen', pause: 'Animation pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { play: 'Play animation', pause: 'Pause animation' };
+
 const html = document.documentElement;
 const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reducedQ.matches;
@@ -221,7 +228,7 @@ function pauseButton(loop) {
   btn.className = 'loop-pause m-own';
   const show = paused => {
     btn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
-    btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    btn.setAttribute('aria-label', paused ? TEXT.play : TEXT.pause);
     btn.title = btn.getAttribute('aria-label');
     btn.classList.toggle('is-paused', paused);
   };

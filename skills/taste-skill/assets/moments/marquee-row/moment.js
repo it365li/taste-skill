@@ -14,6 +14,13 @@
   The rail is marked data-edge-free: its track is wider than the page and moves, so the layout check
   does not read it as a block running out to one edge.
 */
+
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { play: 'Play', pause: 'Pause' },
+  de: { play: 'Abspielen', pause: 'Pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { play: 'Play', pause: 'Pause' };
+
 export const phone = true;
 
 export default function (root, opts, lib) {
@@ -36,7 +43,7 @@ export default function (root, opts, lib) {
   pause.type = 'button';
   pause.className = 'loop-pause mo-mq__pause';
   const icon = on => `<svg viewBox="0 0 14 14" aria-hidden="true">${on ? '<path d="M3 2h3v10H3zM8 2h3v10H8z"/>' : '<path d="M4 2l8 5-8 5z"/>'}</svg>`;
-  const setPaused = p => { root.classList.toggle('is-paused', p); pause.setAttribute('aria-label', p ? 'Play' : 'Pause'); pause.setAttribute('aria-pressed', String(p)); pause.innerHTML = icon(!p); };
+  const setPaused = p => { root.classList.toggle('is-paused', p); pause.setAttribute('aria-label', p ? TEXT.play : TEXT.pause); pause.setAttribute('aria-pressed', String(p)); pause.innerHTML = icon(!p); };
   setPaused(false);
   pause.addEventListener('click', () => setPaused(!root.classList.contains('is-paused')));
   root.append(pause);

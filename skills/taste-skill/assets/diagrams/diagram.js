@@ -68,6 +68,12 @@
   keeps the first size.
 */
 
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { play: 'Play animation', pause: 'Pause animation' },
+  de: { play: 'Animation abspielen', pause: 'Animation pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { play: 'Play animation', pause: 'Pause animation' };
+
 const NS = 'http://www.w3.org/2000/svg';
 const HERE = import.meta.url;
 const ICON_BASE = new URL('../icons/', HERE).href;
@@ -1576,7 +1582,7 @@ class Diagram {
     }
     const paused = this.userPaused;
     b.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    b.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    b.setAttribute('aria-label', paused ? TEXT.play : TEXT.pause);
     b.classList.toggle('is-paused', paused);
     const icon = paused ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7.5-4.5z"/></svg>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.5h2.5v9H3.5zM8 2.5h2.5v9H8z"/></svg>';
     if (b.dataset.state !== String(paused)) { b.innerHTML = icon; b.dataset.state = String(paused); }

@@ -1,3 +1,9 @@
+// the expand button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { section: 'section', show: label => `Show ${label} links` },
+  de: { section: 'diesem Bereich', show: label => `Unterpunkte von ${label} anzeigen` },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { section: 'section', show: label => `Show ${label} links` };
+
 export function desktopLinks(nav) {
   nav.querySelectorAll('.nav__item').forEach(item => {
     if (!item.querySelector('.nav__menu')) return;
@@ -9,8 +15,8 @@ export function desktopLinks(nav) {
       btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       item.querySelector('.nav__link').after(btn);
     }
-    const label = item.querySelector('.nav__link')?.textContent.trim() || 'section';
-    btn.setAttribute('aria-label', `Show ${label} links`);
+    const label = item.querySelector('.nav__link')?.textContent.trim() || TEXT.section;
+    btn.setAttribute('aria-label', TEXT.show(label));
     btn.setAttribute('aria-expanded', 'false');
     const link = item.querySelector('.nav__link');
     const desktop = matchMedia('(min-width: 1024px)');

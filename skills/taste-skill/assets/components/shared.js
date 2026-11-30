@@ -23,6 +23,12 @@
 */
 import fx from '../effects/fx.js';
 
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { animation: 'animation', play: name => `Play ${name}`, pause: name => `Pause ${name}`, playShort: 'Play', pauseShort: 'Pause' },
+  de: { animation: 'Animation', play: name => `${name} abspielen`, pause: name => `${name} pausieren`, playShort: 'Abspielen', pauseShort: 'Pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { animation: 'animation', play: name => `Play ${name}`, pause: name => `Pause ${name}`, playShort: 'Play', pauseShort: 'Pause' };
+
 export { fx };
 export const color = fx.color;
 
@@ -482,7 +488,7 @@ const PLAY_ICON = '<svg class="cx-pause__on" viewBox="0 0 16 16" width="14" heig
   components with their own frame loop check held(el). Under reduced motion the loops already hold
   one state, so the button is not shown. Returns { el, add(ctrl | promise), paused(), destroy() }.
 */
-export function pauser(host, { label = 'animation', corner = 'br', at = host, into = null } = {}) {
+export function pauser(host, { label = TEXT.animation, corner = 'br', at = host, into = null } = {}) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = into ? 'cx-pause cx-pause--inline' : `cx-pause cx-pause--${corner}`;
@@ -493,8 +499,8 @@ export function pauser(host, { label = 'animation', corner = 'br', at = host, in
     paused = v;
     host.classList.toggle('cx-paused', v);
     btn.classList.toggle('is-paused', v);
-    btn.setAttribute('aria-label', `${v ? 'Play' : 'Pause'} ${label}`);
-    btn.title = `${v ? 'Play' : 'Pause'} ${label}`;
+    btn.setAttribute('aria-label', v ? TEXT.play(label) : TEXT.pause(label));
+    btn.title = v ? TEXT.play(label) : TEXT.pause(label);
     ctrls.forEach(c => { try { v ? c.pause?.() : c.resume?.(); } catch (_) {} });
     // a CSS transition in flight (a pointer gliding) stops where it is, then carries on
     if (typeof CSSTransition === 'function') {

@@ -1,3 +1,9 @@
+// the close button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { close: 'Close photograph' },
+  de: { close: /^de-(ch|li)\b/i.test(document.documentElement.lang || '') ? 'Foto schliessen' : 'Foto schließen' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { close: 'Close photograph' };
+
 for (const root of document.querySelectorAll('[data-part="lightbox"]')) {
   const link = root.querySelector('figure a'),
     photo = link.firstElementChild,
@@ -7,7 +13,7 @@ for (const root of document.querySelectorAll('[data-part="lightbox"]')) {
   dialog.className = 'plate-dialog';
   dialog.setAttribute('aria-label', photo.alt);
   large.className = '';
-  close.textContent = 'Close photograph';
+  close.textContent = TEXT.close;
   dialog.append(large, close);
   root.append(dialog);
   let closing = false;

@@ -39,6 +39,13 @@
   context freed; a ground a fragment drives stays live (at 1 device pixel) only near the screen. So
   the page needs one or two contexts. See grounds() below.
 */
+
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { play: 'Play animation', pause: 'Pause animation' },
+  de: { play: 'Animation abspielen', pause: 'Animation pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { play: 'Play animation', pause: 'Pause animation' };
+
 const BASE = new URL('./', import.meta.url);
 const reducedQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 export const reduced = () => !!(reducedQuery && reducedQuery.matches);
@@ -207,7 +214,7 @@ export function pausable(box, ctl) {
     btn.className = 'ui-pause loop-pause';
     p = { btn, ctls: new Set(), paused: false, off: () => {} };
     const show = () => {
-      const label = `${p.paused ? 'Play' : 'Pause'} animation`;
+      const label = p.paused ? TEXT.play : TEXT.pause;
       btn.innerHTML = p.paused ? ICON_PLAY : ICON_PAUSE;
       btn.setAttribute('aria-label', label);
       btn.title = label;

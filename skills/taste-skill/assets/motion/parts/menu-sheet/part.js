@@ -1,3 +1,9 @@
+// the close button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { close: 'Close menu' },
+  de: { close: /^de-(ch|li)\b/i.test(document.documentElement.lang || '') ? 'Menü schliessen' : 'Menü schließen' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { close: 'Close menu' };
+
 for (const root of document.querySelectorAll('[data-part="menu-sheet"]')) {
   if (root.matches('header.nav')) continue; // system.js mounts the starter variant.
   const button = root.querySelector('button'),
@@ -7,7 +13,7 @@ for (const root of document.querySelectorAll('[data-part="menu-sheet"]')) {
   button.hidden = false;
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
-  close.textContent = 'Close menu';
+  close.textContent = TEXT.close;
   dialog.className = 'edition-sheet';
   dialog.setAttribute('aria-label', 'Edition desk');
   dialog.append(close, nav);

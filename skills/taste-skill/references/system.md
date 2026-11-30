@@ -124,7 +124,8 @@ Only the dealt large-wordmark option adds `data-wordmark="large"` to the footer.
   (`.tile`) for rooms, models and people; `.rows` for menus, prices and specs (space between ordinary rows, rules for tabular data). `.faq` shows answers in full. Use `.faq--columns` for two columns on the page grid and `.faq.faq--fold` for a long set. For a composed accordion follow `compose.md` and `motion.md`.
 - Opening hours: `<dl class="hours">` of `dt`/`dd` pairs with `data-days="tue-sun"` or `data-days="sat,sun"` on each `dt` (the row's label; the `dd` takes none) and
   `data-tz="Europe/Berlin"` on the `dl.hours` itself (the venue's zone; system.js reads it only there): system.js marks today's row (weight 500) and
-  fills `[data-open-now]` ("Open now, until 16:00"; "Closed, opens Tuesday at 7:30"); never
+  fills `[data-open-now]` ("Open now, until 16:00"; "Closed, opens Tuesday at 7:30"), in the page's language when `<html lang>` has a
+  row (German: "Jetzt geöffnet, bis 16:00 Uhr", a `dt` may then read "Mo–Fr", "werktags", "täglich"; other languages keep English); never
   `.is-today` by hand. Without `data-tz` the rows read as plain text, and the panel must read right
   without the script. Hours the brief does not give carry `data-assumed` on the `dl` and get no
   open-now line: system.js never fills it from them [open-now].

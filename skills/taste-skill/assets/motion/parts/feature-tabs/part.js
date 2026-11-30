@@ -1,3 +1,9 @@
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { resume: 'Resume playback', pause: 'Pause playback' },
+  de: { resume: 'Wiedergabe fortsetzen', pause: 'Wiedergabe pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { resume: 'Resume playback', pause: 'Pause playback' };
+
 for (const root of document.querySelectorAll('[data-part="feature-tabs"]')) {
   const frameTabs = root.querySelector('.plates'),
     choices = frameTabs.querySelector('[data-choices]');
@@ -93,7 +99,7 @@ for (const root of document.querySelectorAll('[data-part="feature-tabs"]')) {
   pause.onclick = () => {
     paused = !paused;
     pause.textContent = paused ? '▷' : 'Ⅱ';
-    pause.setAttribute('aria-label', paused ? 'Resume playback' : 'Pause playback');
+    pause.setAttribute('aria-label', paused ? TEXT.resume : TEXT.pause);
     sync();
   };
   reduce.addEventListener('change', sync);

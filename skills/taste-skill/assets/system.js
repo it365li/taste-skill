@@ -188,8 +188,43 @@ function faq() {
 /* ------------------------------------------------------------------ opening hours
    today's row in the venue's time zone, from data-tz on the dl; never the visitor's clock */
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+/* the page's language (<html lang>) picks the words system.js writes and the day names it reads in a dt; a
+   language without a table keeps English. data-days on the dt (references/system.md) reads the same in every one */
+const LANG = String(document.documentElement.lang || '').toLowerCase().split('-')[0];
+const TEXTS = {
+  en: {
+    days: { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' },
+    today: 'today', tomorrow: 'tomorrow',
+    openUntil: to => `Open now, until ${to}`,
+    opensAt: (when, from) => `Closed, opens ${when} at ${from}`,
+  },
+  de: {
+    // "öffnet am Dienstag um 7:30 Uhr", but "öffnet heute/morgen um …"
+    days: { sun: 'am Sonntag', mon: 'am Montag', tue: 'am Dienstag', wed: 'am Mittwoch', thu: 'am Donnerstag', fri: 'am Freitag', sat: 'am Samstag' },
+    today: 'heute', tomorrow: 'morgen',
+    openUntil: to => `Jetzt geöffnet, bis ${to} Uhr`,
+    opensAt: (when, from) => `Geschlossen, öffnet ${when} um ${from} Uhr`,
+  },
+};
+const TEXT = TEXTS[LANG] || TEXTS.en;
+/* day words a dt may be written in, rewritten to the English ones daySet reads. Longer words first.
+   German: "werktags" is Monday to Saturday (DE, AT, CH), "wochentags" Monday to Friday; the short forms
+   ("Mo–Fr", "Mo. bis Do.") only on a German page, so "do" and "so" in an English dt stay plain words */
+const DAY_WORDS = {
+  de: [
+    ['täglich', 'daily'], ['jeden tag', 'daily'], ['werktags?', 'mon to sat'], ['wochentags?', 'mon to fri'],
+    ['unter der woche', 'mon to fri'], ['wochenende[ns]?', 'sat and sun'],
+    ['montags?', 'mon'], ['dienstags?', 'tue'], ['mittwochs?', 'wed'], ['donnerstags?', 'thu'], ['freitags?', 'fri'],
+    ['samstags?', 'sat'], ['sonnabends?', 'sat'], ['sonntags?', 'sun'],
+    ['mo', 'mon'], ['di', 'tue'], ['mi', 'wed'], ['do', 'thu'], ['fr', 'fri'], ['sa', 'sat'], ['so', 'sun'],
+    ['bis', 'to'], ['und', 'and'],
+  ],
+}[LANG];
+const DAY_RES = DAY_WORDS?.map(([w, en]) => [new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'gu'), en]);
 function daySet(text) {
-  const t = String(text || '').toLowerCase().replace(/\bweekdays\b/g, 'mon to fri').replace(/\bweekends?\b/g, 'sat and sun');
+  let t = String(text || '').toLowerCase();
+  if (DAY_RES) for (const [re, en] of DAY_RES) t = t.replace(re, en);
+  t = t.replace(/\bweekdays\b/g, 'mon to fri').replace(/\bweekends?\b/g, 'sat and sun');
   if (/\b(daily|every day|all week|mon(day)?\s*(?:-|–|to)\s*sun(day)?)\b/.test(t)) return new Set(DAYS);
   const hits = [...t.matchAll(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?/g)];
   if (!hits.length) return null;
@@ -227,7 +262,6 @@ function hours() {
 /* [data-open-now] (a line in the visit block or the hero's notice) reads "Open now, until 16:00" or
    "Closed, opens Tuesday at 7:30" from the first dl.hours with data-tz, in the venue's time zone; its
    own text stays when the hours cannot be read (no data-tz, a row without times) */
-const DAY_NAMES = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
 function openNow() {
   const outs = document.querySelectorAll('[data-open-now]');
   const dl = document.querySelector('dl.hours[data-tz]');
@@ -247,19 +281,19 @@ function openNow() {
       const days = daySet(dt.dataset.days ? dt.dataset.days.replace(/,/g, ' and ') : dt.textContent);
       if (!days?.has(DAYS[day])) continue;
       const dd = dt.nextElementSibling;
-      const m = dd && dd.tagName === 'DD' && dd.textContent.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(?:to|-|–|until)\s*(\d{1,2})(?:[:.](\d{2}))?/);
+      const m = dd && dd.tagName === 'DD' && dd.textContent.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(?:to|-|–|—|until|bis)\s*(\d{1,2})(?:[:.](\d{2}))?/);
       return m ? { open: +m[1] * 60 + (+m[2] || 0), close: +m[3] * 60 + (+m[4] || 0), from: m[1] + (m[2] ? ':' + m[2] : ''), to: m[3] + (m[4] ? ':' + m[4] : ':00') } : { closed: true };
     }
     return null;
   };
   const t = span(today);
   let text = null;
-  if (t && !t.closed && nowMin >= t.open && nowMin < t.close) text = `Open now, until ${t.to}`;
+  if (t && !t.closed && nowMin >= t.open && nowMin < t.close) text = TEXT.openUntil(t.to);
   else {
     for (let k = 0; k < 8 && !text; k++) {
       const d = (today + k) % 7, s2 = span(d);
       if (!s2 || s2.closed || (k === 0 && nowMin >= s2.open)) continue;
-      text = `Closed, opens ${k === 0 ? 'today' : k === 1 ? 'tomorrow' : DAY_NAMES[DAYS[d]]} at ${s2.from}`;
+      text = TEXT.opensAt(k === 0 ? TEXT.today : k === 1 ? TEXT.tomorrow : TEXT.days[DAYS[d]], s2.from);
     }
   }
   if (text) outs.forEach(o => { o.textContent = text; });

@@ -53,6 +53,12 @@
 import fx from '../../effects/fx.js';
 import { photoCredit, creditsLine, renderScale } from '../photo-kit/photo.js';
 
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { animation: 'animation', play: name => `Play ${name}`, pause: name => `Pause ${name}`, playShort: 'Play', pauseShort: 'Pause' },
+  de: { animation: 'Animation', play: name => `${name} abspielen`, pause: name => `${name} pausieren`, playShort: 'Abspielen', pauseShort: 'Pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { animation: 'animation', play: name => `Play ${name}`, pause: name => `Pause ${name}`, playShort: 'Play', pauseShort: 'Pause' };
+
 export const { color, normalizePalette, readPalette, GLSL_LIB } = fx;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export { clamp };
@@ -876,11 +882,11 @@ export function stage(el, spec) {
     }
     p.set.add(s);
     p.paused = [...p.set].every(x => x.paused);
-    const name = spec.name || 'animation';
+    const name = spec.name || TEXT.animation;
     p.btn.innerHTML = p.paused ? PLAY_SVG : PAUSE_SVG;
-    p.btn.setAttribute('aria-label', `${p.paused ? 'Play' : 'Pause'} ${name}`);
+    p.btn.setAttribute('aria-label', p.paused ? TEXT.play(name) : TEXT.pause(name));
     p.btn.setAttribute('aria-pressed', String(p.paused));
-    p.btn.title = p.paused ? 'Play' : 'Pause';
+    p.btn.title = p.paused ? TEXT.playShort : TEXT.pauseShort;
   }
   queueMicrotask(syncPause);
 

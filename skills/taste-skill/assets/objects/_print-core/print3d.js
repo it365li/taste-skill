@@ -56,6 +56,12 @@
                  of distance), u_rot, u_pivot.
 */
 
+// the pause button's name in the page's language (<html lang>); a language without a row keeps English
+const TEXT = {
+  en: { play: name => `Play ${name.toLowerCase()} animation`, pause: name => `Pause ${name.toLowerCase()} animation` },
+  de: { play: () => 'Animation abspielen', pause: () => 'Animation pausieren' },
+}[String(document.documentElement.lang || '').toLowerCase().split('-')[0]] || { play: name => `Play ${name.toLowerCase()} animation`, pause: name => `Pause ${name.toLowerCase()} animation` };
+
 const HAS_DOM = typeof window !== 'undefined' && typeof document !== 'undefined';
 const reducedQuery = HAS_DOM && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const coarseQuery = HAS_DOM && window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
@@ -1632,7 +1638,7 @@ function mountPrint(el, def, schema, opts) {
       pauseBtn.addEventListener('click', e => { e.stopPropagation(); userPaused ? ctrl.resume() : ctrl.pause(); });
       pauseHost.appendChild(pauseBtn);
     }
-    pauseBtn.setAttribute('aria-label', userPaused ? `Play ${def.name.toLowerCase()} animation` : `Pause ${def.name.toLowerCase()} animation`);
+    pauseBtn.setAttribute('aria-label', userPaused ? TEXT.play(def.name) : TEXT.pause(def.name));
     pauseBtn.setAttribute('aria-pressed', String(userPaused));
     pauseBtn.innerHTML = userPaused ? PLAY_SVG : PAUSE_SVG;
   }
